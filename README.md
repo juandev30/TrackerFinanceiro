@@ -110,8 +110,8 @@ users ──< categories ──< transactions
 │   └── .env.example
 ├── docs/ARCHITECTURE.md
 ├── .github/workflows/ci.yml         # testes (SQLite e PostgreSQL) + build do frontend
-├── docs/DEPLOY.md                # deploy gratuito (Neon + Render + Vercel)
-├── render.yaml                   # blueprint do backend no Render
+├── docs/DEPLOY.md                # deploy gratuito (Neon + Vercel; alternativa Render)
+├── render.yaml                   # alternativa: backend em container no Render
 ├── docker-compose.yml
 └── .env.example
 ```
@@ -165,13 +165,12 @@ npm run dev                          # http://localhost:5173
 
 Acesse http://localhost:5173, crie uma conta e comece a cadastrar transações.
 
-### Opção 3 — No ar, de graça (Neon + Render + Vercel)
+### Opção 3 — No ar, de graça (Neon + Vercel)
 
-Banco no **Neon**, API no **Render** (via `render.yaml` + `Dockerfile`) e frontend na **Vercel**
-(via `frontend/vercel.json`). Passo a passo completo em [`docs/DEPLOY.md`](docs/DEPLOY.md).
-
-> No plano gratuito do Render a API "dorme" após um período sem uso: o primeiro acesso pode levar
-> cerca de 1 minuto.
+Banco no **Neon** e dois projetos na **Vercel**: a API FastAPI como função serverless
+(`backend/vercel.json` + `backend/api/index.py`) e o frontend estático (`frontend/vercel.json`).
+Não exige cartão de crédito. Passo a passo completo em [`docs/DEPLOY.md`](docs/DEPLOY.md),
+incluindo a alternativa de rodar a API em container no Render (`render.yaml`).
 
 ## Variáveis de ambiente
 

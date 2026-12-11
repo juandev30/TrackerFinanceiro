@@ -47,9 +47,17 @@ class Settings(BaseSettings):
             return [str(origin).rstrip("/") for origin in value]
         return value
 
+    # A Vercel define VERCEL=1 nas funções; SERVERLESS=true força o modo em outros provedores.
+    VERCEL: bool = False
+    SERVERLESS: bool = False
+
     @property
     def is_production(self) -> bool:
         return self.ENVIRONMENT.lower() == "production"
+
+    @property
+    def is_serverless(self) -> bool:
+        return self.VERCEL or self.SERVERLESS
 
 
 @lru_cache

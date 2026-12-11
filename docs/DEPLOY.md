@@ -1,104 +1,126 @@
-# Deploy gratuito — Neon + Render + Vercel
+# Deploy gratuito — Neon + Vercel (sem cartão de crédito)
 
 Arquitetura em produção:
 
 ```
-Navegador ──▶ Vercel (React, estático) ──HTTPS + JWT──▶ Render (FastAPI, Docker) ──SSL──▶ Neon (PostgreSQL)
+Navegador ──▶ Vercel: frontend (React estático)
+                 │  HTTPS + JWT
+                 ▼
+              Vercel: backend (FastAPI serverless, backend/api/index.py) ──SSL──▶ Neon (PostgreSQL)
 ```
 
-> Os planos gratuitos mudam com o tempo: confira os limites atuais em cada serviço.
-> No plano grátis do Render o backend "dorme" após ~15 min sem acesso; o primeiro acesso
-> seguinte leva cerca de 1 minuto. O frontend espera até 70 s antes de mostrar erro.
+São **dois projetos na Vercel** apontando para o mesmo repositório (um com Root Directory
+`backend`, outro com `frontend`) e **um banco no Neon**. Nenhum dos dois pede cartão.
 
-A ordem importa: **banco → backend → frontend → voltar no backend para liberar o CORS**.
+> Os planos gratuitos mudam com o tempo: confira os limites atuais em cada serviço.
+
+Ordem: **banco → migrations → backend → frontend → liberar o CORS no backend**.
 
 ---
 
 ## 1. Banco de dados — Neon
 
 1. Crie uma conta em https://neon.tech (pode entrar com o GitHub).
-2. **Create project** → nome `fintrack`, região **AWS US East 2 (Ohio)** ou **US East 1 (N. Virginia)**.
-   O `render.yaml` cria o backend em Ohio; se o banco estiver em Virginia, troque `region` para `virginia`; banco e API na mesma região deixam as
-   consultas muito mais rápidas do que um banco no Brasil com a API nos EUA.
-3. No painel do projeto, clique em **Connect** e copie a **connection string**. Ela tem o formato:
-   ```
-   postgresql://usuario:senha@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require
-   ```
-   Pode colar exatamente assim: o backend converte `postgresql://` para o driver correto sozinho.
-   Se houver opção *Pooled connection*, use a conexão **sem** pooling (direta), pois as
-   migrations do Alembic rodam por ela.
+2. Crie o projeto `fintrack`, região **AWS US East** (Ohio ou N. Virginia — as funções da Vercel
+   rodam por padrão em Washington, D.C., `iad1`, perto das duas).
+3. Em **Connect**, copie as duas connection strings:
+   - **Pooled** (tem `-pooler` no host) → usada pelo backend na Vercel;
+   - **Direct** (sem `-pooler`) → usada só para rodar as migrations.
 
-Guarde essa URL: ela é a `DATABASE_URL`. Ela contém a senha do banco — não a publique.
+Elas contêm a senha do banco: não publique nem cole em chats. Se vazar, use
+**Roles → neondb_owner → Reset password** no Neon.
 
-## 2. Backend — Render
+## 2. Criar as tabelas (migrations)
 
-1. Crie uma conta em https://render.com entrando com o GitHub e autorize o acesso ao
-   repositório `TrackerFinanceiro`.
-2. **New → Blueprint** → selecione o repositório. O Render lê o arquivo `render.yaml` e propõe o
-   serviço `fintrack-api` (Docker, plano Free).
-3. Ele vai pedir as variáveis marcadas como manuais:
-   | Variável | Valor |
-   |---|---|
-   | `DATABASE_URL` | a connection string do Neon (passo 1) |
-   | `CORS_ORIGINS` | por enquanto `http://localhost:5173` — será trocada no passo 4 |
+Na Vercel o backend não roda `alembic upgrade head` ao subir, então as migrations são
+aplicadas uma vez a partir da sua máquina:
 
-   `SECRET_KEY` é gerada automaticamente e `ENVIRONMENT=production` já vem definida.
-4. Clique em **Apply** / **Deploy**. O primeiro build leva alguns minutos. Ao subir, o container
-   roda `alembic upgrade head`, criando as tabelas no Neon.
-5. Copie a URL do serviço (ex.: `https://fintrack-api.onrender.com`) e teste:
-   - `https://fintrack-api.onrender.com/health` → `{"status":"ok"}`
-   - `https://fintrack-api.onrender.com/docs` → Swagger
+```powershell
+cd backend
+Copy-Item .env.example .env       # e coloque em DATABASE_URL a connection string DIRETA
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\alembic upgrade head
+```
 
-> Alternativa sem Blueprint: **New → Web Service** → repositório → *Language: Docker* →
-> *Root Directory:* `backend` → *Instance type:* Free → *Health check path:* `/health` → e
-> adicione as variáveis `DATABASE_URL`, `SECRET_KEY` (gere com
-> `python -c "import secrets; print(secrets.token_urlsafe(48))"`), `ENVIRONMENT=production`
-> e `CORS_ORIGINS`.
+Repita `alembic upgrade head` sempre que uma nova migration for criada. O arquivo `.env` é
+ignorado pelo Git.
 
-## 3. Frontend — Vercel
+## 3. Backend — Vercel
 
 1. Crie uma conta em https://vercel.com entrando com o GitHub.
-2. **Add New → Project** → importe `TrackerFinanceiro`.
+2. **Add New → Project** → importe o repositório.
 3. Configure:
    | Campo | Valor |
    |---|---|
-   | **Root Directory** | `frontend` (clique em *Edit* e selecione a pasta) |
-   | Framework Preset | Vite (detectado automaticamente) |
-   | **Environment Variable** `VITE_API_URL` | `https://fintrack-api.onrender.com/api/v1` (a URL do Render + `/api/v1`) |
-4. **Deploy**. Ao final você recebe a URL, ex.: `https://tracker-financeiro.vercel.app`.
+   | Project Name | `fintrack-api` |
+   | **Root Directory** | `backend` |
+   | Framework Preset | Other |
+4. **Environment Variables**:
+   | Variável | Valor |
+   |---|---|
+   | `DATABASE_URL` | connection string **pooled** do Neon |
+   | `SECRET_KEY` | chave aleatória: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+   | `ENVIRONMENT` | `production` |
+   | `CORS_ORIGINS` | por enquanto `http://localhost:5173` (trocada no passo 5) |
+5. **Deploy**. Teste a URL recebida (ex.: `https://fintrack-api.vercel.app`):
+   - `/health` → `{"status":"ok"}`
+   - `/docs` → Swagger
 
-O `frontend/vercel.json` já configura as rotas da SPA (recarregar `/transacoes` funciona),
-cabeçalhos de segurança e cache dos assets.
+O `backend/vercel.json` reescreve todas as rotas para `api/index.py`, que expõe o app FastAPI.
+A Vercel define `VERCEL=1`, e com isso o backend usa conexões sem pool local
+(`NullPool`), adequadas a funções serverless com o pooler do Neon.
 
-> `VITE_API_URL` é embutida no build. Se mudar a URL do backend, faça **Redeploy** na Vercel.
+## 4. Frontend — Vercel
 
-## 4. Liberar o frontend no backend (CORS)
+1. **Add New → Project** → importe o **mesmo** repositório de novo.
+2. Configure:
+   | Campo | Valor |
+   |---|---|
+   | Project Name | `fintrack` (vira `fintrack.vercel.app`, se estiver livre) |
+   | **Root Directory** | `frontend` |
+   | Framework Preset | Vite |
+   | Variável `VITE_API_URL` | URL do backend + `/api/v1`, ex.: `https://fintrack-api.vercel.app/api/v1` |
+3. **Deploy**.
 
-1. Volte ao Render → serviço `fintrack-api` → **Environment**.
-2. Edite `CORS_ORIGINS` para a URL da Vercel, **sem barra no final**:
-   ```
-   https://tracker-financeiro.vercel.app
-   ```
-   Para manter o desenvolvimento local funcionando também:
-   `https://tracker-financeiro.vercel.app,http://localhost:5173`
-3. Salve — o Render reinicia o serviço.
+O `frontend/vercel.json` configura as rotas da SPA, cabeçalhos de segurança e cache.
+`VITE_API_URL` é embutida no build: se mudar, faça **Redeploy**.
 
-## 5. Testar
+## 5. Liberar o frontend no backend (CORS)
 
-Abra a URL da Vercel, crie uma conta e cadastre uma transação. Se o primeiro acesso demorar,
-é o backend acordando.
+No projeto `fintrack-api` → **Settings → Environment Variables**, edite `CORS_ORIGINS` para a
+URL do frontend, sem barra no final (pode incluir o local também):
+
+```
+https://fintrack.vercel.app,http://localhost:5173
+```
+
+Depois vá em **Deployments → ⋯ → Redeploy** para aplicar.
+
+## 6. Testar
+
+Abra a URL do frontend, crie uma conta e cadastre uma transação.
 
 ## Problemas comuns
 
 | Sintoma | Causa provável | Solução |
 |---|---|---|
-| "Não foi possível conectar ao servidor" e erro de **CORS** no console (F12) | `CORS_ORIGINS` sem a URL exata da Vercel | Ajuste no Render (passo 4), sem `/` no final |
-| Requisições indo para `…vercel.app/api/v1` e voltando 404/405 | `VITE_API_URL` não definida no build | Defina na Vercel e faça Redeploy |
-| Deploy do Render falha com erro de conexão ao banco | `DATABASE_URL` errada ou sem `sslmode=require` | Copie de novo a connection string do Neon |
-| Render recusa subir com "Defina SECRET_KEY" | `SECRET_KEY` ausente com `ENVIRONMENT=production` | Gere/defina `SECRET_KEY` |
-| Primeiro acesso demora ~1 min | Plano grátis do Render dormindo | Normal; os acessos seguintes são rápidos |
+| Erro de **CORS** no console (F12) | `CORS_ORIGINS` sem a URL exata do frontend | Ajuste e faça Redeploy do backend |
+| Requisições vão para `fintrack.vercel.app/api/v1` e voltam 404 | `VITE_API_URL` ausente no build | Defina no projeto do frontend e Redeploy |
+| `relation "users" does not exist` | Migrations não aplicadas | Rode o passo 2 |
+| Backend responde 500 em tudo | `DATABASE_URL` ou `SECRET_KEY` ausente/errada | Veja **Logs** do projeto na Vercel |
+| "Defina SECRET_KEY" nos logs | `SECRET_KEY` padrão com `ENVIRONMENT=production` | Defina uma chave própria |
 
 ## Deploys seguintes
 
-Com o repositório conectado, cada `git push` na branch `main` dispara um novo deploy
-automático no Render e na Vercel.
+Cada `git push` na `main` gera novos deploys automáticos dos dois projetos.
+
+---
+
+## Alternativa: backend no Render (Docker)
+
+O repositório também tem `render.yaml` para rodar o backend como container no Render
+(**New → Blueprint**, ou **New → Web Service** com Language *Docker* e Root Directory
+`backend`). O Render pode exigir cartão para verificação, e no plano grátis o serviço "dorme"
+após ~15 min sem uso (primeiro acesso leva ~1 min). Nesse modo o container roda as migrations
+sozinho ao iniciar e usa a connection string **direta** do Neon.

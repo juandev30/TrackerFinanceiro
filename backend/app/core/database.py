@@ -2,6 +2,7 @@ from collections.abc import Generator
 
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
 
@@ -19,13 +20,21 @@ class Base(DeclarativeBase):
     """Classe base de todos os modelos ORM."""
 
 
-def _engine_kwargs(url: str) -> dict:
+def _engine_kwargs(url: str, serverless: bool = False) -> dict:
     if url.startswith("sqlite"):
         return {"connect_args": {"check_same_thread": False}}
+    if serverless:
+        # Em funções serverless (Vercel) cada instância vive pouco e pode congelar entre
+        # requisições: não manter pool local e deixar o pooler do provedor (Neon/PgBouncer)
+        # reaproveitar conexões. prepare_threshold=None desliga prepared statements
+        # automáticos do psycopg, incompatíveis com PgBouncer em modo transação.
+        return {"poolclass": NullPool, "connect_args": {"prepare_threshold": None}}
     return {"pool_pre_ping": True, "pool_size": 10, "max_overflow": 20}
 
 
-engine = create_engine(settings.DATABASE_URL, **_engine_kwargs(settings.DATABASE_URL))
+engine = create_engine(
+    settings.DATABASE_URL, **_engine_kwargs(settings.DATABASE_URL, settings.is_serverless)
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
