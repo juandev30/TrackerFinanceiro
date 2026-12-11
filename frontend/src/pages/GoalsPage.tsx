@@ -187,17 +187,17 @@ function GoalCard({ goal, onEdit, onDelete, onContribute }: { goal: Goal; onEdit
   const [menu, setMenu] = useState(false)
   const status = STATUS[goal.status]
   return (
-    <Card className="flex flex-col p-5 transition-colors hover:border-border-strong">
+    <Card className="flex flex-col p-6 transition-colors hover:border-border-strong">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="mb-1.5">
+          <div className="mb-2.5">
             <Badge tone={status.tone}>
               {goal.status === 'completed' && <CheckCircle2 className="size-3" />}
               {status.label}
             </Badge>
           </div>
-          <h3 className="truncate text-sm font-semibold">{goal.name}</h3>
-          {goal.description && <p className="mt-0.5 line-clamp-2 text-xs text-muted">{goal.description}</p>}
+          <h3 className="truncate text-[15px] font-semibold">{goal.name}</h3>
+          {goal.description && <p className="mt-1 line-clamp-2 text-xs text-muted">{goal.description}</p>}
         </div>
         <div className="relative">
           <Button variant="ghost" size="icon" className="size-8" aria-label="Ações da meta" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
@@ -206,11 +206,11 @@ function GoalCard({ goal, onEdit, onDelete, onContribute }: { goal: Goal; onEdit
           {menu && (
             <>
               <div className="fixed inset-0 z-10" onClick={() => setMenu(false)} aria-hidden />
-              <div className="absolute right-0 z-20 mt-1 w-36 animate-fade-in rounded-lg border border-border bg-surface p-1 shadow-xl">
-                <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-2" onClick={() => { setMenu(false); onEdit() }}>
+              <div className="absolute right-0 z-20 mt-1.5 w-40 animate-fade-in rounded-2xl border border-border bg-surface-2 p-1.5 shadow-pop">
+                <button className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-3" onClick={() => { setMenu(false); onEdit() }}>
                   <Pencil className="size-3.5" /> Editar
                 </button>
-                <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-expense-text hover:bg-surface-2" onClick={() => { setMenu(false); onDelete() }}>
+                <button className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-expense-text hover:bg-expense-soft" onClick={() => { setMenu(false); onDelete() }}>
                   <Trash2 className="size-3.5" /> Excluir
                 </button>
               </div>
@@ -219,16 +219,16 @@ function GoalCard({ goal, onEdit, onDelete, onContribute }: { goal: Goal; onEdit
         </div>
       </div>
 
-      <div className="mt-5 flex items-end justify-between gap-2">
-        <div>
-          <p className="text-xl font-semibold tracking-tight tabular">{formatCurrency(goal.current_amount)}</p>
-          <p className="text-xs text-subtle tabular">de {formatCurrency(goal.target_amount)}</p>
+      <div className="mt-6 flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-2xl font-semibold tracking-tight tabular">{formatCurrency(goal.current_amount)}</p>
+          <p className="mt-0.5 text-xs text-subtle tabular">guardado de {formatCurrency(goal.target_amount)}</p>
         </div>
-        <span className="text-sm font-medium tabular">{formatPercent(goal.progress)}</span>
+        <span className="text-sm font-semibold tabular">{formatPercent(goal.progress)}</span>
       </div>
       <ProgressBar value={goal.progress} tone={goal.status === 'overdue' ? 'warning' : 'income'} className="mt-3" />
 
-      <div className="mt-4 flex flex-1 flex-col justify-end gap-1.5 text-xs text-muted">
+      <div className="mt-5 flex flex-1 flex-col justify-end gap-1.5 text-xs text-muted">
         {goal.deadline && (
           <p className="flex items-center gap-1.5">
             <CalendarClock className="size-3.5" />
@@ -247,7 +247,7 @@ function GoalCard({ goal, onEdit, onDelete, onContribute }: { goal: Goal; onEdit
           </p>
         )}
       </div>
-      <Button variant="secondary" size="sm" className="mt-4 w-full" onClick={onContribute}>
+      <Button variant="secondary" size="sm" className="mt-5 w-full" onClick={onContribute}>
         Atualizar valor
       </Button>
     </Card>
@@ -300,7 +300,7 @@ export default function GoalsPage() {
       ) : loading && !data ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-64 w-full rounded-xl" />
+            <Skeleton key={i} className="h-72 w-full rounded-3xl" />
           ))}
         </div>
       ) : data && data.total === 0 ? (
@@ -319,23 +319,23 @@ export default function GoalsPage() {
       ) : (
         data && (
           <>
-            <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <Card className="p-4">
-                <p className="text-xs text-muted">Total economizado</p>
-                <p className="mt-1 text-lg font-semibold tabular">{formatCurrency(data.total_saved)}</p>
+            <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              <Card className="p-4 sm:p-5">
+                <p className="text-xs font-medium text-muted">Total economizado</p>
+                <p className="mt-1.5 truncate text-xl font-semibold tracking-tight tabular sm:text-2xl">{formatCurrency(data.total_saved)}</p>
               </Card>
-              <Card className="p-4">
-                <p className="text-xs text-muted">Soma dos objetivos</p>
-                <p className="mt-1 text-lg font-semibold tabular">{formatCurrency(data.total_target)}</p>
+              <Card className="p-4 sm:p-5">
+                <p className="text-xs font-medium text-muted">Soma dos objetivos</p>
+                <p className="mt-1.5 truncate text-xl font-semibold tracking-tight tabular sm:text-2xl">{formatCurrency(data.total_target)}</p>
               </Card>
-              <Card className="p-4">
-                <p className="text-xs text-muted">Progresso geral</p>
-                <p className="mt-1 text-lg font-semibold tabular">{formatPercent(data.overall_progress)}</p>
-                <ProgressBar value={data.overall_progress} className="mt-2" />
+              <Card className="p-4 sm:p-5">
+                <p className="text-xs font-medium text-muted">Progresso geral</p>
+                <p className="mt-1.5 text-xl font-semibold tracking-tight tabular sm:text-2xl">{formatPercent(data.overall_progress)}</p>
+                <ProgressBar value={data.overall_progress} className="mt-2.5" />
               </Card>
-              <Card className="p-4">
-                <p className="text-xs text-muted">Concluídas / pendentes</p>
-                <p className="mt-1 text-lg font-semibold tabular">
+              <Card className="p-4 sm:p-5">
+                <p className="text-xs font-medium text-muted">Concluídas / pendentes</p>
+                <p className="mt-1.5 text-xl font-semibold tracking-tight tabular sm:text-2xl">
                   {data.completed} <span className="text-subtle">/ {data.in_progress + data.overdue}</span>
                 </p>
               </Card>

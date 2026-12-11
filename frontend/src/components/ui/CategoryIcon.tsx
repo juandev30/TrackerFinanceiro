@@ -44,7 +44,7 @@ export function CategoryIcon({ icon, color, size = 'md' }: { icon: string; color
   const Icon = CATEGORY_ICONS[icon] ?? Tag
   return (
     <span
-      className={cn('flex shrink-0 items-center justify-center rounded-md', size === 'sm' ? 'size-6' : 'size-8')}
+      className={cn('flex shrink-0 items-center justify-center rounded-full', size === 'sm' ? 'size-7' : 'size-9')}
       style={{ backgroundColor: `${color}1f`, color }}
       aria-hidden
     >

@@ -105,7 +105,10 @@ function CategoryFormModal({
                 aria-checked={color === c}
                 aria-label={c}
                 onClick={() => setColor(c)}
-                className={cn('size-7 rounded-full ring-offset-2 ring-offset-surface transition', color === c && 'ring-2 ring-fg')}
+                className={cn(
+                  'size-8 rounded-full ring-offset-2 ring-offset-surface transition hover:scale-105',
+                  color === c && 'ring-2 ring-accent',
+                )}
                 style={{ backgroundColor: c }}
               />
             ))}
@@ -123,8 +126,10 @@ function CategoryFormModal({
                 aria-label={key}
                 onClick={() => setIcon(key)}
                 className={cn(
-                  'flex aspect-square items-center justify-center rounded-md border transition',
-                  icon === key ? 'border-fg bg-surface-2 text-fg' : 'border-border text-muted hover:text-fg',
+                  'flex aspect-square items-center justify-center rounded-full border transition',
+                  icon === key
+                    ? 'border-transparent bg-accent-soft text-accent-text ring-2 ring-accent'
+                    : 'border-border bg-surface-2 text-muted hover:border-border-strong hover:text-fg',
                 )}
               >
                 <Icon className="size-4" />
@@ -132,7 +137,7 @@ function CategoryFormModal({
             ))}
           </div>
         </div>
-        <div className="flex items-center gap-2 rounded-md border border-border bg-surface-2 px-3 py-2 text-sm">
+        <div className="flex items-center gap-2.5 rounded-2xl border border-border bg-surface-2 px-3.5 py-2.5 text-sm font-medium">
           <CategoryIcon icon={icon} color={color} size="sm" />
           <span>{name || 'Pré-visualização'}</span>
         </div>
@@ -265,7 +270,7 @@ export default function CategoriesPage() {
       ) : loading && !data ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-[74px] w-full rounded-xl" />
+            <Skeleton key={i} className="h-[82px] w-full rounded-3xl" />
           ))}
         </div>
       ) : visible.length === 0 ? (
@@ -275,7 +280,7 @@ export default function CategoriesPage() {
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((c) => (
-            <Card key={c.id} className="group flex items-center gap-3 p-4 transition-colors hover:border-border-strong">
+            <Card key={c.id} className="group flex items-center gap-3.5 p-5 transition-colors hover:border-border-strong">
               <CategoryIcon icon={c.icon} color={c.color} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{c.name}</p>

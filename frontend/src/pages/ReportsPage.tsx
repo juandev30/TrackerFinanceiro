@@ -25,11 +25,11 @@ function Delta({ value, higherIsBetter = true }: { value: number | null; higherI
 
 function Kpi({ label, value, comparison, higherIsBetter, tone }: { label: string; value: string; comparison?: Comparison; higherIsBetter?: boolean; tone?: string }) {
   return (
-    <Card className="p-4">
-      <p className="text-xs text-muted">{label}</p>
-      <p className={cn('mt-1 truncate text-lg font-semibold tracking-tight tabular', tone)}>{value}</p>
+    <Card className="p-4 sm:p-5">
+      <p className="text-xs font-medium text-muted">{label}</p>
+      <p className={cn('mt-1.5 truncate text-xl font-semibold tracking-tight tabular sm:text-2xl', tone)}>{value}</p>
       {comparison && (
-        <p className="mt-1 text-xs text-subtle">
+        <p className="mt-1.5 truncate text-xs text-subtle">
           <Delta value={comparison.change_pct} higherIsBetter={higherIsBetter} /> vs. {formatCurrency(comparison.previous)}
         </p>
       )}
@@ -86,7 +86,7 @@ export default function ReportsPage() {
       ) : !r ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
+            <Skeleton key={i} className="h-28 rounded-3xl" />
           ))}
         </div>
       ) : (
@@ -126,10 +126,10 @@ export default function ReportsPage() {
                 <div className="px-5 pt-3 pb-4">
                   <table className="w-full table-fixed text-sm">
                     <thead>
-                      <tr className="text-left text-xs text-muted">
-                        <th className="py-2 font-medium">Categoria</th>
-                        <th className="w-28 py-2 text-right font-medium">Valor</th>
-                        <th className="w-16 py-2 text-right font-medium">Var.</th>
+                      <tr className="border-b border-border text-left text-xs font-medium text-subtle">
+                        <th className="py-2.5 font-medium">Categoria</th>
+                        <th className="w-28 py-2.5 text-right font-medium">Valor</th>
+                        <th className="w-16 py-2.5 text-right font-medium">Var.</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -170,10 +170,10 @@ export default function ReportsPage() {
               <CardHeader title="Receitas por categoria" />
               <div className="grid grid-cols-1 gap-3 p-5 pt-4 sm:grid-cols-2 lg:grid-cols-3">
                 {r.income_by_category.map((c) => (
-                  <div key={c.category_id} className="flex items-center gap-3 rounded-lg border border-border px-3 py-2.5">
+                  <div key={c.category_id} className="flex items-center gap-3 rounded-2xl bg-surface-2 px-3.5 py-3">
                     <CategoryIcon icon={c.icon} color={c.color} size="sm" />
-                    <span className="min-w-0 flex-1 truncate text-sm">{c.name}</span>
-                    <span className="text-sm font-medium text-income-text tabular">{formatCurrency(c.total)}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</span>
+                    <span className="text-sm font-semibold text-income-text tabular">+{formatCurrency(c.total)}</span>
                   </div>
                 ))}
               </div>
@@ -202,7 +202,7 @@ export default function ReportsPage() {
               <ErrorState message={evolution.error} onRetry={evolution.refetch} />
             ) : !ev ? (
               <div className="p-5">
-                <Skeleton className="h-72 w-full" />
+                <Skeleton className="h-72 w-full rounded-2xl" />
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-6 p-5 pt-4 lg:grid-cols-2">
@@ -217,49 +217,49 @@ export default function ReportsPage() {
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 lg:col-span-2 lg:grid-cols-4">
-                  <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted">Receita média mensal</p>
-                    <p className="mt-0.5 font-semibold tabular">{formatCurrency(ev.average_income)}</p>
+                  <div className="rounded-2xl bg-surface-2 p-4">
+                    <p className="text-xs font-medium text-muted">Receita média mensal</p>
+                    <p className="mt-1 truncate text-base font-semibold tracking-tight tabular">{formatCurrency(ev.average_income)}</p>
                   </div>
-                  <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted">Despesa média mensal</p>
-                    <p className="mt-0.5 font-semibold tabular">{formatCurrency(ev.average_expense)}</p>
+                  <div className="rounded-2xl bg-surface-2 p-4">
+                    <p className="text-xs font-medium text-muted">Despesa média mensal</p>
+                    <p className="mt-1 truncate text-base font-semibold tracking-tight tabular">{formatCurrency(ev.average_expense)}</p>
                   </div>
-                  <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted">Melhor mês</p>
-                    <p className="mt-0.5 font-semibold tabular">
+                  <div className="rounded-2xl bg-surface-2 p-4">
+                    <p className="text-xs font-medium text-muted">Melhor mês</p>
+                    <p className="mt-1 truncate text-base font-semibold tracking-tight tabular">
                       {ev.best_month ? `${ev.best_month.label} · ${formatCurrency(ev.best_month.balance)}` : '—'}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted">Pior mês</p>
-                    <p className="mt-0.5 font-semibold tabular">
+                  <div className="rounded-2xl bg-surface-2 p-4">
+                    <p className="text-xs font-medium text-muted">Pior mês</p>
+                    <p className="mt-1 truncate text-base font-semibold tracking-tight tabular">
                       {ev.worst_month ? `${ev.worst_month.label} · ${formatCurrency(ev.worst_month.balance)}` : '—'}
                     </p>
                   </div>
                 </div>
                 {/* Tabela com os mesmos dados dos gráficos (acessibilidade) */}
                 <details className="lg:col-span-2">
-                  <summary className="cursor-pointer text-xs text-muted hover:text-fg">Ver dados em tabela</summary>
-                  <div className="mt-3 overflow-x-auto">
+                  <summary className="inline-flex cursor-pointer items-center rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-fg">Ver dados em tabela</summary>
+                  <div className="mt-3 overflow-x-auto rounded-2xl border border-border">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-border text-left text-xs text-muted">
-                          <th className="py-2 font-medium">Mês</th>
-                          <th className="py-2 text-right font-medium">Receitas</th>
-                          <th className="py-2 text-right font-medium">Despesas</th>
-                          <th className="py-2 text-right font-medium">Saldo</th>
-                          <th className="py-2 text-right font-medium">Acumulado</th>
+                        <tr className="border-b border-border bg-surface-2 text-left text-xs font-medium text-subtle">
+                          <th className="px-4 py-2.5 font-medium">Mês</th>
+                          <th className="px-4 py-2.5 text-right font-medium">Receitas</th>
+                          <th className="px-4 py-2.5 text-right font-medium">Despesas</th>
+                          <th className="px-4 py-2.5 text-right font-medium">Saldo</th>
+                          <th className="px-4 py-2.5 text-right font-medium">Acumulado</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border tabular">
                         {ev.months.map((m) => (
-                          <tr key={m.month}>
-                            <td className="py-2">{m.label}</td>
-                            <td className="py-2 text-right text-income-text">{formatCurrency(m.income)}</td>
-                            <td className="py-2 text-right">{formatCurrency(m.expense)}</td>
-                            <td className={cn('py-2 text-right', m.balance < 0 && 'text-expense-text')}>{formatCurrency(m.balance)}</td>
-                            <td className="py-2 text-right">{formatCurrency(m.cumulative_balance)}</td>
+                          <tr key={m.month} className="transition-colors hover:bg-surface-2">
+                            <td className="px-4 py-2.5">{m.label}</td>
+                            <td className="px-4 py-2.5 text-right text-income-text">{formatCurrency(m.income)}</td>
+                            <td className="px-4 py-2.5 text-right">{formatCurrency(m.expense)}</td>
+                            <td className={cn('px-4 py-2.5 text-right', m.balance < 0 && 'text-expense-text')}>{formatCurrency(m.balance)}</td>
+                            <td className="px-4 py-2.5 text-right">{formatCurrency(m.cumulative_balance)}</td>
                           </tr>
                         ))}
                       </tbody>

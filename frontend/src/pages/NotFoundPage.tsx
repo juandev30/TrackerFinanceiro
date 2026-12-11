@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/Button'
 
 export default function NotFoundPage() {
   return (
-    <Card>
+    <Card className="mx-auto max-w-xl py-6">
+      <p aria-hidden className="tabular pt-6 text-center text-6xl font-semibold tracking-tight text-subtle">
+        404
+      </p>
       <EmptyState
         icon={Compass}
         title="Página não encontrada"

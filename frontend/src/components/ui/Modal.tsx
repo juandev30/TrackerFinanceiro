@@ -45,7 +45,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         aria-modal="true"
         aria-labelledby="modal-title"
         className={cn(
-          'relative flex max-h-[92vh] w-full animate-slide-up flex-col rounded-t-xl border border-border bg-surface shadow-2xl sm:rounded-xl',
+          'relative flex max-h-[92vh] w-full animate-slide-up flex-col rounded-t-3xl border border-border bg-surface shadow-pop sm:rounded-3xl',
           size === 'sm' ? 'sm:max-w-md' : 'sm:max-w-lg',
         )}
       >
@@ -59,7 +59,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
           <button
             data-close
             onClick={onClose}
-            className="rounded-md p-1 text-subtle transition hover:bg-surface-2 hover:text-fg"
+            className="rounded-full p-1.5 text-subtle transition hover:bg-surface-2 hover:text-fg"
             aria-label="Fechar"
           >
             <X className="size-4" />
@@ -102,7 +102,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Excluir', 
       }
     >
       <div className="flex gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-expense/10">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-expense-soft">
           <AlertTriangle className="size-4 text-expense-text" />
         </div>
         <div className="text-sm leading-6 text-muted">{message}</div>

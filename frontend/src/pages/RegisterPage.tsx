@@ -80,11 +80,11 @@ export default function RegisterPage() {
           )}
         </Field>
         {formError && (
-          <p role="alert" className="rounded-md border border-expense/30 bg-expense/10 px-3 py-2 text-xs text-expense-text">
+          <p role="alert" className="rounded-2xl bg-expense-soft px-4 py-3 text-xs text-expense-text">
             {formError}
           </p>
         )}
-        <Button type="submit" loading={submitting} className="mt-1 w-full">
+        <Button type="submit" variant="primary" loading={submitting} className="mt-2 w-full">
           Criar conta
         </Button>
       </form>

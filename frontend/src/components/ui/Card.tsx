@@ -4,15 +4,15 @@ import { Button } from './Button'
 import { cn } from '@/utils/cn'
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-xl border border-border bg-surface', className)} {...props} />
+  return <div className={cn('rounded-3xl border border-border bg-surface shadow-card', className)} {...props} />
 }
 
 export function CardHeader({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5">
       <div>
-        <h3 className="text-sm font-semibold">{title}</h3>
-        {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
+        <h3 className="text-[15px] leading-[22px] font-semibold">{title}</h3>
+        {description && <p className="mt-0.5 text-xs text-subtle">{description}</p>}
       </div>
       {action}
     </div>
@@ -21,16 +21,16 @@ export function CardHeader({ title, description, action }: { title: string; desc
 
 type BadgeTone = 'neutral' | 'income' | 'expense' | 'warning' | 'info'
 const tones: Record<BadgeTone, string> = {
-  neutral: 'bg-surface-2 text-muted border-border',
-  income: 'bg-income/10 text-income-text border-income/20',
-  expense: 'bg-expense/10 text-expense-text border-expense/20',
-  warning: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-  info: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
+  neutral: 'bg-surface-3 text-muted',
+  income: 'bg-income-soft text-income-text',
+  expense: 'bg-expense-soft text-expense-text',
+  warning: 'bg-warning-soft text-warning-text',
+  info: 'bg-surface-3 text-info',
 }
 
 export function Badge({ tone = 'neutral', children, className }: { tone?: BadgeTone; children: ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium', tones[tone], className)}>
+    <span className={cn('tabular inline-flex h-[22px] items-center gap-1 rounded-full px-2 text-[11px] font-semibold', tones[tone], className)}>
       {children}
     </span>
   )
@@ -41,11 +41,11 @@ export function Skeleton({ className }: { className?: string }) {
 }
 
 export function ProgressBar({ value, tone = 'income', className }: { value: number; tone?: 'income' | 'expense' | 'warning'; className?: string }) {
-  const color = tone === 'income' ? 'bg-income' : tone === 'expense' ? 'bg-expense' : 'bg-amber-500'
+  const color = tone === 'income' ? 'bg-accent' : tone === 'expense' ? 'bg-expense' : 'bg-warning'
   const pct = Math.max(0, Math.min(100, value))
   return (
     <div
-      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-surface-2', className)}
+      className={cn('h-2 w-full overflow-hidden rounded-full bg-surface-3', className)}
       role="progressbar"
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
@@ -69,10 +69,10 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="mb-3 flex size-10 items-center justify-center rounded-lg border border-border bg-surface-2">
+      <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-surface-2">
         <Icon className="size-5 text-muted" />
       </div>
-      <p className="text-sm font-medium">{title}</p>
+      <p className="text-sm font-semibold">{title}</p>
       {description && <p className="mt-1 max-w-sm text-sm text-muted">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>

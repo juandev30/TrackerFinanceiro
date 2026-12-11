@@ -73,10 +73,10 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title="Configurações" description="Gerencie seu perfil, segurança e preferências." />
-      <div className="flex max-w-2xl flex-col gap-4">
+      <div className="flex max-w-2xl flex-col gap-5">
         <Card>
           <CardHeader title="Perfil" description={user?.email} />
-          <form onSubmit={saveName} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-end">
+          <form onSubmit={saveName} className="flex flex-col gap-3 p-5 pt-4 sm:flex-row sm:items-end">
             <Field label="Nome" className="flex-1">
               {(id) => <Input id={id} value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />}
             </Field>
@@ -88,7 +88,7 @@ export default function SettingsPage() {
 
         <Card>
           <CardHeader title="Aparência" description="O tema escuro é o padrão." />
-          <div className="p-5">
+          <div className="p-5 pt-4">
             <SegmentedControl
               ariaLabel="Tema"
               value={theme}
@@ -103,7 +103,7 @@ export default function SettingsPage() {
 
         <Card>
           <CardHeader title="Alterar senha" />
-          <form onSubmit={savePassword} className="flex flex-col gap-4 p-5" noValidate>
+          <form onSubmit={savePassword} className="flex flex-col gap-4 p-5 pt-4" noValidate>
             <Field label="Senha atual" error={pwdErrors.current}>
               {(id) => <Input id={id} type="password" autoComplete="current-password" value={pwd.current} onChange={(e) => setPwd({ ...pwd, current: e.target.value })} invalid={!!pwdErrors.current} />}
             </Field>
@@ -123,9 +123,9 @@ export default function SettingsPage() {
           </form>
         </Card>
 
-        <Card className="border-expense/30">
+        <Card className="border-expense/40 bg-surface">
           <CardHeader title="Excluir conta" description="Remove permanentemente sua conta e todos os seus dados financeiros." />
-          <div className="p-5">
+          <div className="p-5 pt-4">
             <Button variant="danger" onClick={() => setConfirmDelete(true)}>
               Excluir minha conta
             </Button>

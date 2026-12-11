@@ -3,8 +3,8 @@ import { ChevronDown } from 'lucide-react'
 import { cn } from '@/utils/cn'
 
 const control =
-  'w-full rounded-md border border-border bg-surface px-3 text-sm text-fg placeholder:text-subtle transition ' +
-  'hover:border-border-strong focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--ring)] ' +
+  'w-full rounded-xl border border-border-strong/60 bg-surface-2 px-3.5 text-sm text-fg placeholder:text-subtle transition ' +
+  'hover:border-border-strong focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent-soft ' +
   'disabled:opacity-60 aria-[invalid=true]:border-expense'
 
 interface FieldProps {
@@ -21,7 +21,7 @@ export function Field({ label, error, hint, children, className }: FieldProps) {
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={id} className="text-xs font-medium text-muted">
+        <label htmlFor={id} className="text-[13px] font-medium text-muted">
           {label}
         </label>
       )}
@@ -39,7 +39,7 @@ export function Field({ label, error, hint, children, className }: FieldProps) {
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(
   function Input({ className, invalid, ...props }, ref) {
-    return <input ref={ref} aria-invalid={invalid || undefined} className={cn(control, 'h-9', className)} {...props} />
+    return <input ref={ref} aria-invalid={invalid || undefined} className={cn(control, 'h-11', className)} {...props} />
   },
 )
 
@@ -63,12 +63,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
         <select
           ref={ref}
           aria-invalid={invalid || undefined}
-          className={cn(control, 'h-9 cursor-pointer appearance-none pr-8', className)}
+          className={cn(control, 'h-11 cursor-pointer appearance-none pr-9', className)}
           {...props}
         >
           {children}
         </select>
-        <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-subtle" />
+        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-subtle" />
       </div>
     )
   },

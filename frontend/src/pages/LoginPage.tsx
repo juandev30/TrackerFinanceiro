@@ -48,7 +48,7 @@ export default function LoginPage() {
       }
     >
       {sessionExpired && !error && (
-        <div className="mb-4 rounded-md border border-border bg-surface-2 px-3 py-2 text-xs text-muted">
+        <div className="mb-5 rounded-2xl border border-border bg-surface-2 px-4 py-3 text-xs text-muted">
           Sua sessão expirou. Entre novamente.
         </div>
       )}
@@ -64,11 +64,11 @@ export default function LoginPage() {
           )}
         </Field>
         {error && (
-          <p role="alert" className="rounded-md border border-expense/30 bg-expense/10 px-3 py-2 text-xs text-expense-text">
+          <p role="alert" className="rounded-2xl bg-expense-soft px-4 py-3 text-xs text-expense-text">
             {error}
           </p>
         )}
-        <Button type="submit" loading={submitting} className="mt-1 w-full">
+        <Button type="submit" variant="primary" loading={submitting} className="mt-2 w-full">
           Entrar
         </Button>
       </form>

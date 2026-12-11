@@ -141,7 +141,7 @@ export default function TransactionsPage() {
       />
 
       {/* Filtros */}
-      <Card className="mb-4 p-3">
+      <Card className="mb-4 p-4 sm:p-5">
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-3 md:flex-row">
             <div className="relative flex-1">
@@ -218,12 +218,12 @@ export default function TransactionsPage() {
           { label: 'Despesas', value: summary.data?.total_expense, className: 'text-fg' },
           { label: 'Saldo', value: summary.data?.balance, className: (summary.data?.balance ?? 0) < 0 ? 'text-expense-text' : 'text-fg' },
         ].map((item) => (
-          <Card key={item.label} className="px-3 py-3 sm:px-4">
-            <p className="text-[11px] text-muted sm:text-xs">{item.label}</p>
+          <Card key={item.label} className="px-3 py-3.5 sm:px-5 sm:py-4">
+            <p className="text-[11px] font-medium text-muted sm:text-xs">{item.label}</p>
             {item.value === undefined ? (
-              <Skeleton className="mt-1.5 h-5 w-20" />
+              <Skeleton className="mt-2 h-6 w-24 rounded-full" />
             ) : (
-              <p className={cn('mt-0.5 truncate text-sm font-semibold tabular sm:text-base', item.className)}>{formatCurrency(item.value)}</p>
+              <p className={cn('mt-1 truncate text-sm font-semibold tracking-tight tabular sm:text-xl', item.className)}>{formatCurrency(item.value)}</p>
             )}
           </Card>
         ))}
@@ -233,9 +233,9 @@ export default function TransactionsPage() {
         {list.error ? (
           <ErrorState message={list.error} onRetry={list.refetch} />
         ) : !data ? (
-          <div className="space-y-3 p-4">
+          <div className="space-y-3 p-5">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full" />
+              <Skeleton key={i} className="h-11 w-full rounded-xl" />
             ))}
           </div>
         ) : data.items.length === 0 ? (
@@ -260,32 +260,32 @@ export default function TransactionsPage() {
             {/* Tabela (desktop) */}
             <table className="hidden w-full text-sm md:table">
               <thead>
-                <tr className="border-b border-border text-left text-xs text-muted">
-                  <th className="px-4 py-2.5 font-medium">Descrição</th>
-                  <th className="px-4 py-2.5 font-medium">Categoria</th>
-                  <th className="px-4 py-2.5 font-medium">Data</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Valor</th>
-                  <th className="w-24 px-4 py-2.5" aria-label="Ações" />
+                <tr className="border-b border-border text-left text-xs font-medium text-subtle">
+                  <th className="px-5 pt-4 pb-3 font-medium">Descrição</th>
+                  <th className="px-5 pt-4 pb-3 font-medium">Categoria</th>
+                  <th className="px-5 pt-4 pb-3 font-medium">Data</th>
+                  <th className="px-5 pt-4 pb-3 text-right font-medium">Valor</th>
+                  <th className="w-24 px-5 pt-4 pb-3" aria-label="Ações" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {data.items.map((t) => (
-                  <tr key={t.id} className="group transition hover:bg-surface-2/50">
-                    <td className="max-w-xs px-4 py-3">
+                  <tr key={t.id} className="group transition-colors hover:bg-surface-2">
+                    <td className="max-w-xs px-5 py-3.5">
                       <p className="truncate font-medium">{t.description}</p>
-                      {t.notes && <p className="truncate text-xs text-subtle">{t.notes}</p>}
+                      {t.notes && <p className="mt-0.5 truncate text-xs text-subtle">{t.notes}</p>}
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="flex items-center gap-2 text-muted">
+                    <td className="px-5 py-3.5">
+                      <span className="flex items-center gap-2.5 text-muted">
                         <CategoryIcon icon={t.category.icon} color={t.category.color} size="sm" />
                         {t.category.name}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-muted tabular">{formatDate(t.date)}</td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-5 py-3.5 text-subtle tabular">{formatDate(t.date)}</td>
+                    <td className="px-5 py-3.5 text-right">
                       <TransactionAmount type={t.type} amount={t.amount} />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-3.5">
                       <div className="flex justify-end gap-1 opacity-60 transition group-hover:opacity-100">
                         <Button variant="ghost" size="icon" className="size-8" aria-label={`Editar ${t.description}`} onClick={() => { setEditing(t); setFormOpen(true) }}>
                           <Pencil className="size-3.5" />
@@ -303,7 +303,7 @@ export default function TransactionsPage() {
             {/* Lista (mobile) */}
             <ul className="divide-y divide-border md:hidden">
               {data.items.map((t) => (
-                <li key={t.id} className="flex items-center gap-3 px-4 py-3">
+                <li key={t.id} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2">
                   <CategoryIcon icon={t.category.icon} color={t.category.color} />
                   <button className="min-w-0 flex-1 text-left" onClick={() => { setEditing(t); setFormOpen(true) }}>
                     <p className="truncate text-sm font-medium">{t.description}</p>
@@ -322,7 +322,7 @@ export default function TransactionsPage() {
             </ul>
 
             {/* Paginação */}
-            <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs text-muted">
+            <div className="flex items-center justify-between border-t border-border px-5 py-3.5 text-xs text-subtle">
               <span>
                 {data.total} transação(ões) · página {data.page} de {data.pages}
               </span>

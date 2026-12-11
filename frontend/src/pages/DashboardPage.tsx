@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Inbox, PiggyBank, Plus, TrendingDown, TrendingUp, Wallet, ChartPie, Sparkles } from 'lucide-react'
+import { ArrowRight, Inbox, PiggyBank, Plus, Tag, TrendingDown, TrendingUp, Wallet, ChartPie, Sparkles } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader, EmptyState, ErrorState, Skeleton } from '@/components/ui/Card'
-import { CategoryIcon } from '@/components/ui/CategoryIcon'
+import { CATEGORY_ICONS } from '@/components/ui/CategoryIcon'
 import { MonthPicker } from '@/components/ui/MonthPicker'
 import { StatCard, StatCardSkeleton } from '@/components/dashboard/StatCard'
 import { IncomeExpenseChart } from '@/components/charts/IncomeExpenseChart'
@@ -62,7 +62,7 @@ export default function DashboardPage() {
               Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)
             ) : (
               <>
-                <StatCard label="Saldo total" value={d.total_balance} icon={Wallet} valueTone="auto" hint="Todas as movimentações" />
+                <StatCard label="Saldo total" value={d.total_balance} icon={Wallet} valueTone="auto" hint="Todas as movimentações" hero />
                 <StatCard label="Receitas do mês" value={d.income.current} icon={TrendingUp} changePct={d.income.change_pct} valueTone="income" />
                 <StatCard label="Despesas do mês" value={d.expense.current} icon={TrendingDown} changePct={d.expense.change_pct} higherIsBetter={false} />
                 <StatCard
@@ -99,18 +99,18 @@ export default function DashboardPage() {
                     action={
                       d?.savings_rate != null && (
                         <span className="text-xs text-muted">
-                          Taxa de poupança no mês: <span className="font-medium text-fg tabular">{formatPercent(d.savings_rate)}</span>
+                          Taxa de poupança no mês: <span className="font-semibold text-fg tabular">{formatPercent(d.savings_rate)}</span>
                         </span>
                       )
                     }
                   />
-                  <div className="p-5 pt-4">{d ? <IncomeExpenseChart data={d.monthly_series} /> : <Skeleton className="h-[280px] w-full" />}</div>
+                  <div className="p-5 pt-5">{d ? <IncomeExpenseChart data={d.monthly_series} /> : <Skeleton className="h-[280px] w-full rounded-2xl" />}</div>
                 </Card>
                 <Card className="min-w-0 lg:col-span-2">
                   <CardHeader title="Despesas por categoria" description="Mês selecionado" />
                   <div className="p-5 pt-4">
                     {!d ? (
-                      <Skeleton className="h-44 w-full" />
+                      <Skeleton className="h-44 w-full rounded-2xl" />
                     ) : d.expenses_by_category.length === 0 ? (
                       <EmptyState icon={ChartPie} title="Sem despesas neste mês" />
                     ) : (
@@ -125,30 +125,30 @@ export default function DashboardPage() {
                   <CardHeader
                     title="Últimas transações"
                     action={
-                      <Link to="/transacoes" className="inline-flex items-center gap-1 text-xs text-muted transition hover:text-fg">
+                      <Link to="/transacoes" className="inline-flex h-8 items-center gap-1 rounded-full bg-surface-2 px-3 text-xs font-medium text-muted transition hover:bg-surface-3 hover:text-fg">
                         Ver todas <ArrowRight className="size-3" />
                       </Link>
                     }
                   />
-                  <div className="px-2 pt-2 pb-2">
+                  <div className="px-2 pt-3 pb-3">
                     {!d ? (
                       <div className="space-y-3 p-3">
                         {Array.from({ length: 5 }).map((_, i) => (
-                          <Skeleton key={i} className="h-9 w-full" />
+                          <Skeleton key={i} className="h-10 w-full rounded-2xl" />
                         ))}
                       </div>
                     ) : (
-                      <ul className="divide-y divide-border">
+                      <ul className="flex flex-col gap-0.5">
                         {d.recent_transactions.map((t) => (
-                          <li key={t.id} className="flex items-center gap-3 rounded-md px-3 py-2.5 transition hover:bg-surface-2/50">
-                            <CategoryIcon icon={t.category.icon} color={t.category.color} />
+                          <li key={t.id} className="flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-surface-2">
+                            <RoundCategoryIcon icon={t.category.icon} color={t.category.color} />
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium">{t.description}</p>
-                              <p className="truncate text-xs text-subtle">
+                              <p className="truncate text-sm font-semibold">{t.description}</p>
+                              <p className="mt-0.5 truncate text-xs text-subtle">
                                 {t.category.name} · {formatDateShort(t.date)}
                               </p>
                             </div>
-                            <TransactionAmount type={t.type} amount={t.amount} className="text-sm" />
+                            <TransactionAmount type={t.type} amount={t.amount} className="text-right text-sm" />
                           </li>
                         ))}
                       </ul>
@@ -160,7 +160,7 @@ export default function DashboardPage() {
                     title="Insights"
                     description="Baseados nos seus dados"
                     action={
-                      <Link to="/insights" className="inline-flex items-center gap-1 text-xs text-muted transition hover:text-fg">
+                      <Link to="/insights" className="inline-flex h-8 items-center gap-1 rounded-full bg-surface-2 px-3 text-xs font-medium text-muted transition hover:bg-surface-3 hover:text-fg">
                         Ver todos <ArrowRight className="size-3" />
                       </Link>
                     }
@@ -168,8 +168,8 @@ export default function DashboardPage() {
                   <div className="divide-y divide-border px-5 pb-2">
                     {insights.loading && !insights.data ? (
                       <div className="space-y-3 py-3">
-                        <Skeleton className="h-12 w-full" />
-                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full rounded-2xl" />
+                        <Skeleton className="h-12 w-full rounded-2xl" />
                       </div>
                     ) : insights.data?.insights.length ? (
                       [...insights.data.insights]
@@ -189,6 +189,16 @@ export default function DashboardPage() {
 
       <TransactionFormModal open={formOpen} onClose={() => setFormOpen(false)} onSaved={refresh} categories={categories} />
     </>
+  )
+}
+
+/** Ícone de categoria em chip redondo (padrão das listas do dashboard). */
+function RoundCategoryIcon({ icon, color }: { icon: string; color: string }) {
+  const Icon = CATEGORY_ICONS[icon] ?? Tag
+  return (
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: `${color}1f`, color }} aria-hidden>
+      <Icon className="size-4" />
+    </span>
   )
 }
 

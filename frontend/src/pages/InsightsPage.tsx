@@ -41,7 +41,7 @@ export default function InsightsPage() {
       ) : !data ? (
         <div className="grid gap-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-20 rounded-xl" />
+            <Skeleton key={i} className="h-24 rounded-3xl" />
           ))}
         </div>
       ) : grouped.length === 0 ? (
@@ -49,16 +49,16 @@ export default function InsightsPage() {
           <EmptyState icon={Sparkles} title="Nenhum insight para este mês" />
         </Card>
       ) : (
-        <div className="flex flex-col gap-6">
-          <p className="text-xs text-subtle">
+        <div className="flex flex-col gap-8">
+          <p className="max-w-3xl rounded-2xl border border-border bg-surface px-4 py-3 text-xs leading-relaxed text-subtle">
             Análise baseada em {data.generated_from.transactions} transação(ões)
             {data.generated_from.first_transaction ? ` desde ${formatDate(data.generated_from.first_transaction)}` : ''}. Nenhum dado é
             estimado ou inventado: sem histórico suficiente, a regra correspondente não gera resultado.
           </p>
           {grouped.map((group) => (
             <section key={group.title}>
-              <h2 className="mb-3 text-xs font-semibold tracking-wide text-muted uppercase">{group.title}</h2>
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              <h2 className="mb-3 text-sm font-semibold text-fg">{group.title}</h2>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {group.items.map((insight, i) => (
                   <InsightCard key={`${insight.kind}-${i}`} insight={insight} />
                 ))}

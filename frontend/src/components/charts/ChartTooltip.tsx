@@ -19,7 +19,7 @@ interface Props {
 export function ChartTooltip({ active, payload, label, labelFormatter }: Props) {
   if (!active || !payload?.length) return null
   return (
-    <div className="min-w-40 rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-xl shadow-black/20">
+    <div className="min-w-40 rounded-2xl border border-border bg-surface-2 px-3.5 py-2.5 text-xs shadow-pop">
       {label !== undefined && label !== '' && (
         <p className="mb-1.5 font-medium text-fg">{labelFormatter ? labelFormatter(String(label)) : label}</p>
       )}
@@ -52,7 +52,7 @@ export function ChartLegend({ items }: { items: { label: string; color: string }
 }
 
 export const axisProps = {
-  tick: { fill: 'var(--muted)', fontSize: 11 },
+  tick: { fill: 'var(--subtle)', fontSize: 11 },
   tickLine: false,
   axisLine: false,
 } as const

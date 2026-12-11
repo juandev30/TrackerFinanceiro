@@ -4,7 +4,7 @@ import { currentMonth, formatMonthLong, shiftMonth } from '@/utils/format'
 export function MonthPicker({ value, onChange }: { value: string; onChange: (month: string) => void }) {
   const isCurrent = value === currentMonth()
   return (
-    <div className="inline-flex h-9 items-center rounded-md border border-border bg-surface">
+    <div className="inline-flex h-10 items-center rounded-full border border-border bg-surface-2">
       <button
         onClick={() => onChange(shiftMonth(value, -1))}
         className="flex h-full items-center px-2 text-muted transition hover:text-fg"

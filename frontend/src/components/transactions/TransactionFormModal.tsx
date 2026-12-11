@@ -3,12 +3,17 @@ import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Select, Textarea } from '@/components/ui/Form'
 import { Modal } from '@/components/ui/Modal'
-import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { useToast } from '@/hooks/useContexts'
 import { transactionService } from '@/services'
 import { getErrorMessage, getFieldErrors } from '@/services/api'
 import type { Category, Transaction, TransactionType } from '@/types'
+import { cn } from '@/utils/cn'
 import { parseMoney, todayISO } from '@/utils/format'
+
+const TYPE_OPTIONS: { value: TransactionType; label: string }[] = [
+  { value: 'expense', label: 'Despesa' },
+  { value: 'income', label: 'Receita' },
+]
 
 interface Props {
   open: boolean
@@ -123,16 +128,30 @@ export function TransactionFormModal({ open, onClose, onSaved, categories, trans
       }
     >
       <form id="transaction-form" onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <SegmentedControl
-          ariaLabel="Tipo de transação"
-          value={type}
-          onChange={setType}
-          className="w-full"
-          options={[
-            { value: 'expense', label: 'Despesa' },
-            { value: 'income', label: 'Receita' },
-          ]}
-        />
+        <div role="radiogroup" aria-label="Tipo de transação" className="grid w-full grid-cols-2 gap-2">
+          {TYPE_OPTIONS.map((option) => {
+            const selected = type === option.value
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setType(option.value)}
+                className={cn(
+                  'h-10 rounded-full border text-sm font-semibold transition-colors',
+                  selected
+                    ? option.value === 'income'
+                      ? 'border-transparent bg-accent-soft text-accent-text'
+                      : 'border-transparent bg-expense-soft text-expense-text'
+                    : 'border-border bg-surface-2 text-muted hover:border-border-strong hover:text-fg',
+                )}
+              >
+                {option.label}
+              </button>
+            )
+          })}
+        </div>
         <Field label="Descrição" error={errors.description}>
           {(id) => (
             <Input id={id} value={description} maxLength={160} onChange={(e) => setDescription(e.target.value)} placeholder={type === 'expense' ? 'Ex.: Supermercado' : 'Ex.: Salário'} invalid={!!errors.description} />
