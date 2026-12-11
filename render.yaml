@@ -5,6 +5,7 @@ services:
     name: fintrack-api
     runtime: docker
     plan: free
+    region: virginia # mesma região do banco no Neon (AWS US East 1)
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /health

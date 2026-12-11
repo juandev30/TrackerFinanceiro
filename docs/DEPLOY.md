@@ -17,8 +17,9 @@ A ordem importa: **banco → backend → frontend → voltar no backend para lib
 ## 1. Banco de dados — Neon
 
 1. Crie uma conta em https://neon.tech (pode entrar com o GitHub).
-2. **Create project** → nome `fintrack`, versão do Postgres 16 ou superior, região mais próxima
-   (ex.: *AWS São Paulo* se disponível, senão *US East*).
+2. **Create project** → nome `fintrack`, região **AWS US East 1 (N. Virginia)**.
+   O backend no Render roda em Virginia (`render.yaml`); banco e API na mesma região deixam as
+   consultas muito mais rápidas do que um banco no Brasil com a API nos EUA.
 3. No painel do projeto, clique em **Connect** e copie a **connection string**. Ela tem o formato:
    ```
    postgresql://usuario:senha@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require
