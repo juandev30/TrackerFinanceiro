@@ -24,12 +24,27 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: Annotated[list[str], NoDecode] = ["http://localhost:5173", "http://localhost:3000"]
 
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: object) -> object:
+        # Provedores (Neon, Render, Supabase...) entregam "postgres://" ou "postgresql://";
+        # o SQLAlchemy precisa do driver explícito (psycopg 3).
+        if isinstance(value, str):
+            value = value.strip()
+            for prefix in ("postgres://", "postgresql://"):
+                if value.startswith(prefix):
+                    return "postgresql+psycopg://" + value[len(prefix):]
+        return value
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:
         # Permite CORS_ORIGINS="http://a.com,http://b.com" no .env
         if isinstance(value, str) and not value.strip().startswith("["):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
+            value = [origin.strip() for origin in value.split(",") if origin.strip()]
+        if isinstance(value, list):
+            # "https://app.vercel.app/" e "https://app.vercel.app" são a mesma origem
+            return [str(origin).rstrip("/") for origin in value]
         return value
 
     @property

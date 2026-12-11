@@ -1,0 +1,22 @@
+# Blueprint do Render: cria o backend a partir do Dockerfile.
+# No painel do Render: New > Blueprint > selecione este repositório.
+services:
+  - type: web
+    name: fintrack-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true # o Render gera uma chave aleatória forte
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: DATABASE_URL
+        sync: false # cole a connection string do Neon no painel
+      - key: CORS_ORIGINS
+        sync: false # cole a URL do frontend na Vercel (ex.: https://fintrack.vercel.app)

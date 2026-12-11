@@ -88,7 +88,7 @@ users ──< categories ──< transactions
 │   │   ├── utils/                   # períodos (mês), formatação BRL
 │   │   └── main.py                  # app FastAPI, CORS, headers de segurança
 │   ├── alembic/                     # migrations
-│   ├── tests/                       # pytest (68 testes)
+│   ├── tests/                       # pytest (73 testes)
 │   ├── Dockerfile
 │   ├── requirements.txt / requirements-dev.txt
 │   └── .env.example
@@ -110,6 +110,8 @@ users ──< categories ──< transactions
 │   └── .env.example
 ├── docs/ARCHITECTURE.md
 ├── .github/workflows/ci.yml         # testes (SQLite e PostgreSQL) + build do frontend
+├── docs/DEPLOY.md                # deploy gratuito (Neon + Render + Vercel)
+├── render.yaml                   # blueprint do backend no Render
 ├── docker-compose.yml
 └── .env.example
 ```
@@ -162,6 +164,14 @@ npm run dev                          # http://localhost:5173
 ```
 
 Acesse http://localhost:5173, crie uma conta e comece a cadastrar transações.
+
+### Opção 3 — No ar, de graça (Neon + Render + Vercel)
+
+Banco no **Neon**, API no **Render** (via `render.yaml` + `Dockerfile`) e frontend na **Vercel**
+(via `frontend/vercel.json`). Passo a passo completo em [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
+> No plano gratuito do Render a API "dorme" após um período sem uso: o primeiro acesso pode levar
+> cerca de 1 minuto.
 
 ## Variáveis de ambiente
 
@@ -252,7 +262,7 @@ sustentem.
 
 ```bash
 cd backend
-pytest                       # 68 testes
+pytest                       # 73 testes
 pytest --cov                 # com cobertura (~97%)
 ```
 

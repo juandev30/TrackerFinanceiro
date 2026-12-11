@@ -39,6 +39,28 @@ def test_brl_format():
     assert brl(0) == "R$ 0,00"
 
 
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("postgres://u:p@host/db?sslmode=require", "postgresql+psycopg://u:p@host/db?sslmode=require"),
+        ("postgresql://u:p@host:5432/db", "postgresql+psycopg://u:p@host:5432/db"),
+        ("postgresql+psycopg://u:p@host/db", "postgresql+psycopg://u:p@host/db"),
+        ("sqlite://", "sqlite://"),
+    ],
+)
+def test_database_url_normalized_for_providers(raw, expected):
+    from app.core.config import Settings
+
+    assert Settings(DATABASE_URL=raw).DATABASE_URL == expected
+
+
+def test_cors_origins_trailing_slash_removed():
+    from app.core.config import Settings
+
+    s = Settings(CORS_ORIGINS="https://app.vercel.app/, http://localhost:5173")
+    assert s.CORS_ORIGINS == ["https://app.vercel.app", "http://localhost:5173"]
+
+
 def _goal(**kw):
     now = dt.datetime.now(dt.UTC)
     base = dict(

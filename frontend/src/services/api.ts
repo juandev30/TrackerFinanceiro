@@ -10,7 +10,8 @@ export const tokenStorage = {
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api/v1',
-  timeout: 20000,
+  // 70s: em hospedagens gratuitas o servidor pode levar ~1 min para "acordar"
+  timeout: 70000,
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -43,6 +44,7 @@ interface ApiErrorBody {
 /** Extrai uma mensagem legível de um erro da API. */
 export function getErrorMessage(error: unknown, fallback = 'Ocorreu um erro inesperado.'): string {
   if (axios.isAxiosError<ApiErrorBody>(error)) {
+    if (error.code === 'ECONNABORTED') return 'O servidor demorou para responder. Tente novamente em instantes.'
     if (!error.response) return 'Não foi possível conectar ao servidor. Verifique sua conexão.'
     const body = error.response.data
     if (body?.errors?.length) {
