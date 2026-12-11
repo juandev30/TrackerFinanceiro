@@ -6,7 +6,7 @@ Arquitetura em produção:
 Navegador ──▶ Vercel: frontend (React estático)
                  │  HTTPS + JWT
                  ▼
-              Vercel: backend (FastAPI serverless, backend/api/index.py) ──SSL──▶ Neon (PostgreSQL)
+              Vercel: backend (FastAPI serverless, backend/app/main.py) ──SSL──▶ Neon (PostgreSQL)
 ```
 
 São **dois projetos na Vercel** apontando para o mesmo repositório (um com Root Directory
@@ -67,7 +67,8 @@ ignorado pelo Git.
    - `/health` → `{"status":"ok"}`
    - `/docs` → Swagger
 
-O `backend/vercel.json` reescreve todas as rotas para `api/index.py`, que expõe o app FastAPI.
+O `backend/vercel.json` usa o preset FastAPI da Vercel, que serve o `app` de `app/main.py`.
+As dependências vêm do `requirements.txt` (não crie `pyproject.toml` no backend: a Vercel passaria a usá-lo).
 A Vercel define `VERCEL=1`, e com isso o backend usa conexões sem pool local
 (`NullPool`), adequadas a funções serverless com o pooler do Neon.
 

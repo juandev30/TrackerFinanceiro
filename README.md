@@ -168,7 +168,7 @@ Acesse http://localhost:5173, crie uma conta e comece a cadastrar transações.
 ### Opção 3 — No ar, de graça (Neon + Vercel)
 
 Banco no **Neon** e dois projetos na **Vercel**: a API FastAPI como função serverless
-(`backend/vercel.json` + `backend/api/index.py`) e o frontend estático (`frontend/vercel.json`).
+(`backend/vercel.json`, preset FastAPI) e o frontend estático (`frontend/vercel.json`).
 Não exige cartão de crédito. Passo a passo completo em [`docs/DEPLOY.md`](docs/DEPLOY.md),
 incluindo a alternativa de rodar a API em container no Render (`render.yaml`).
 
